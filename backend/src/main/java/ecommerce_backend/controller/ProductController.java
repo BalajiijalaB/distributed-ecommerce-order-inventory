@@ -1,8 +1,8 @@
 package ecommerce_backend.controller;
 
 import ecommerce_backend.entity.Product;
+import ecommerce_backend.exception.ResourceNotFoundException;
 import ecommerce_backend.repository.ProductRepository;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.http.ResponseEntity;
+import ecommerce_backend.exception.ResourceNotFoundException;
 
 import java.util.List;
 
@@ -31,9 +33,10 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public Product getProductById(@PathVariable Integer id) {
-         return productRepository.findById(id).orElse(null);
-    }
 
+        return productRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+    }
     @PostMapping
     public Product addProduct(@RequestBody Product product) {
         return productRepository.save(product);
@@ -42,26 +45,23 @@ public class ProductController {
     @PutMapping("/{id}")
     public Product updateProduct(@PathVariable Integer id, @RequestBody Product updatedProduct) {
 
-        Product existingProduct = productRepository.findById(id).orElse(null);
+        Product existingProduct = productRepository.findById(id)
+            .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
 
-        if (existingProduct == null) {
-            return null;
-        }
-
-        existingProduct.setName(updatedProduct.getName());
-        existingProduct.setPrice(updatedProduct.getPrice());
+            existingProduct.setName(updatedProduct.getName());
+            existingProduct.setPrice(updatedProduct.getPrice());
 
         return productRepository.save(existingProduct);
     }
     @DeleteMapping("/{id}")
-    public String deleteProduct(@PathVariable Integer id) {
+    public ResponseEntity<String> deleteProduct(@PathVariable Integer id) {
 
         if (!productRepository.existsById(id)) {
-             return "Product not found";
+            throw new ResourceNotFoundException("Product not found");
         }
 
         productRepository.deleteById(id);
 
-        return "Product deleted successfully";
+        return ResponseEntity.ok("Product deleted successfully");
     }
 }
