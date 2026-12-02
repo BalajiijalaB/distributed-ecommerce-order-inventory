@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.http.ResponseEntity;
-import ecommerce_backend.exception.ResourceNotFoundException;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -38,12 +38,15 @@ public class ProductController {
             .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
     }
     @PostMapping
-    public Product addProduct(@RequestBody Product product) {
-        return productRepository.save(product);
+    public ResponseEntity<Product> addProduct(@Valid @RequestBody Product product) {
+
+        Product savedProduct = productRepository.save(product);
+
+        return ResponseEntity.status(201).body(savedProduct);
     }
 
     @PutMapping("/{id}")
-    public Product updateProduct(@PathVariable Integer id, @RequestBody Product updatedProduct) {
+    public Product updateProduct(@PathVariable Integer id, @Valid @RequestBody Product updatedProduct) {
 
         Product existingProduct = productRepository.findById(id)
             .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
